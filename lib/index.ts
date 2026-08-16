@@ -72,6 +72,7 @@ export { default as RESTManager } from "./rest/RESTManager";
 export { default as Role } from "./structures/Role";
 export * as Routes from "./util/Routes";
 export { default as SelectMenuValuesWrapper } from "./util/interactions/SelectMenuValuesWrapper";
+export { MemoryRatelimitStore, type RatelimitBucket, type RatelimitStore } from "./rest/RatelimitStore";
 export { default as SequentialBucket } from "./rest/SequentialBucket";
 export { default as SimpleCollection } from "./util/SimpleCollection";
 export { default as Shard } from "./gateway/Shard";
