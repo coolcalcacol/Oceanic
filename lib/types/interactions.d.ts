@@ -567,3 +567,41 @@ export interface RawModalSubmitComponentTypeMap {
 }
 
 /* eslint-enable @typescript-eslint/member-ordering */
+
+/** The parts of an incoming HTTP interaction request that {@link Client#handleHTTPInteraction | Client#handleHTTPInteraction} needs. */
+export interface HTTPInteractionRequest {
+    /** The raw request body, exactly as received. Do not parse and re-serialize it, or the signature will not match. */
+    body: string | Uint8Array;
+    /** The value of the `X-Signature-Ed25519` header. */
+    signature: string;
+    /** The value of the `X-Signature-Timestamp` header. */
+    timestamp: string;
+}
+
+export interface HTTPInteractionOptions {
+    /** The application's public key (hex), used to verify the request. Defaults to `client.application.verifyKey` when the client is in rest mode. */
+    publicKey?: string;
+    /**
+     * How long to wait, in milliseconds, for a listener to make the initial response before resolving with an error result. Discord allows 3 seconds in total, including network time.
+     * @defaultValue 2500
+     */
+    responseTimeout?: number;
+}
+
+/** The JSON body of an HTTP interaction response, as Discord expects it. */
+export interface RawHTTPInteractionResponseBody {
+    data?: unknown;
+    type: InteractionResponseTypes;
+}
+
+/** The HTTP response to send back for an interaction, as resolved by {@link Client#handleHTTPInteraction | Client#handleHTTPInteraction}. */
+export interface HTTPInteractionResponse {
+    /** The JSON body to send. When `files` is present, send it as the `payload_json` part of a `multipart/form-data` body instead. Absent for 400, 401 and 500 results. */
+    body?: RawHTTPInteractionResponseBody;
+    /** Set when `status` is 500: why no response could be produced (no listener responded in time, or a listener threw synchronously). */
+    error?: Error;
+    /** Files attached to the response. When present, send a `multipart/form-data` body with `payload_json` and one `files[n]` part per file. */
+    files?: Array<Types.RequestHandler.File>;
+    /** The HTTP status code to send: 200 for a response, 400 for an unparsable body, 401 for a failed signature check, 500 when no response was made. */
+    status: number;
+}

@@ -6,9 +6,12 @@ import * as Routes from "../util/Routes";
 import type RESTManager from "../rest/RESTManager";
 import type Message from "../structures/Message";
 import type * as Types from "../types/namespaced";
+import type { HTTPInteractionResponder } from "../util/HTTPInteractions";
 
 /** Various methods for interacting with interactions. Located at {@link Client#rest | Client#rest}{@link RESTManager#interactions | .interactions}. */
 export default class Interactions {
+    /** Interactions received over HTTP whose initial response becomes the HTTP response body, keyed by interaction ID. */
+    private _httpResponders = new Map<string, HTTPInteractionResponder>();
     private _manager: RESTManager;
     constructor(manager: RESTManager) {
         this._manager = manager;
@@ -93,6 +96,13 @@ export default class Interactions {
                 break;
             }
         }
+        const files = "data" in options && options.data && "files" in options.data ? options.data.files : undefined;
+        const httpResponder = this._httpResponders.get(interactionID);
+        if (httpResponder) {
+            const callback = await httpResponder({ data, type: options.type }, files);
+            // The synthesized callback has no resource, so it satisfies any channel type.
+            return withResponse ? callback as Types.Interactions.InteractionCallbackResponse<CH> : null;
+        }
         const query = new QueryBuilder();
         if (withResponse) query.set("with_response", "true");
         return this._manager.authRequest<Types.Interactions.RawInteractionCallbackResponse>({
@@ -104,7 +114,7 @@ export default class Interactions {
                 type: options.type,
             },
             query,
-            files: "data" in options && options.data && "files" in options.data ? options.data.files : undefined,
+            files,
         }).then((d) => {
             if (withResponse) {
                 return {

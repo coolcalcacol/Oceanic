@@ -92,6 +92,7 @@ const Util = (await import("./dist/lib/util/Util.js")).default.default;
 const VoiceChannel = (await import("./dist/lib/structures/VoiceChannel.js")).default.default;
 const VoiceState = (await import("./dist/lib/structures/VoiceState.js")).default.default;
 const WarningCodes = (await import("./dist/lib/util/warning.js")).WarningCodes;
+const verifyInteraction = (await import("./dist/lib/util/HTTPInteractions.js")).verifyInteraction;
 const Webhook = (await import("./dist/lib/structures/Webhook.js")).default.default;
 
 export * from "./dist/lib/Constants.js";
@@ -189,6 +190,7 @@ export {
     User,
     Util,
     VoiceChannel,
+    verifyInteraction,
     VoiceState,
     WarningCodes,
     Webhook,

@@ -9,6 +9,7 @@ import PrivateChannel from "./structures/PrivateChannel";
 import UnavailableGuild from "./structures/UnavailableGuild";
 import User from "./structures/User";
 import { DependencyError, UncachedError } from "./util/Errors";
+import { handleHTTPInteraction } from "./util/HTTPInteractions";
 import Time from "./util/Time";
 import TypedCollection from "./util/TypedCollection";
 import TypedEmitter from "./util/TypedEmitter";
@@ -247,6 +248,25 @@ export default class Client<E extends Types.Events.ClientEvents = Types.Events.C
         }
 
         return DiscordJSVoice.getVoiceConnection(guildID);
+    }
+
+    /**
+     * Handle an interaction that Discord sent to your Interactions Endpoint URL, instead of over the gateway.
+     *
+     * The request is verified, `PING`s are answered, and anything else is built with {@link Interaction.from | Interaction.from} and emitted as `interactionCreate`, so gateway listeners work unchanged.
+     * The first initial response a listener makes (`createMessage`, `defer`, `deferUpdate`, `editParent`, `result`, `createModal`, ...) becomes the HTTP response body instead of a request to the callback endpoint.
+     * Everything after that (`editOriginal`, followups, ...) goes over REST as normal, so the client still needs a token for those.
+     *
+     * The returned promise always settles: with the first response, or with a 500 result once `responseTimeout` passes. A response attempted after the timeout rejects.
+     * Send the result as the HTTP response; when it has `files`, send `multipart/form-data` with `payload_json` set to the JSON body.
+     * @param request The raw body and signature headers of the incoming request.
+     * @param options Options for verifying and waiting on the interaction.
+     * @example
+     * const result = await client.handleHTTPInteraction({ body: rawBody, signature: req.headers["x-signature-ed25519"], timestamp: req.headers["x-signature-timestamp"] }, { publicKey: "..." });
+     * res.writeHead(result.status, { "Content-Type": "application/json" }).end(result.body ? JSON.stringify(result.body) : undefined);
+     */
+    async handleHTTPInteraction(request: Types.Interactions.HTTPInteractionRequest, options?: Types.Interactions.HTTPInteractionOptions): Promise<Types.Interactions.HTTPInteractionResponse> {
+        return handleHTTPInteraction(this, request, options);
     }
 
     /**
