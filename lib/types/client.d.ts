@@ -1,6 +1,7 @@
 /** @module Types/Client */
 import type * as Types from "./namespaced";
 import type { ImageFormat } from "../Constants";
+import type { RatelimitStore } from "../rest/RatelimitStore";
 import type { Dispatcher } from "undici-types";
 
 export interface ClientOptions {
@@ -93,6 +94,13 @@ export interface RESTOptions {
      * @defaultValue 0
      */
     ratelimiterOffset?: number;
+    /**
+     * A factory for the store which holds ratelimit state.
+     *
+     * By default, that state is held in this process: one bucket per route, in a plain object. That is correct for a single process, but several processes running one bot will each track their own limits and can collectively exceed Discord's. Supplying a store backed by something shared is how they are made to agree.
+     * @defaultValue null - an in-process {@link MemoryRatelimitStore}
+     */
+    ratelimitStore?: ((latencyRef: Types.RequestHandler.LatencyRef) => RatelimitStore) | null;
     /**
      * In milliseconds, how long to wait until a request is timed out.
      * @defaultValue 15000

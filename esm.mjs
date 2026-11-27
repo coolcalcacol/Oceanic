@@ -47,6 +47,7 @@ const LobbyMember = (await import("./dist/lib/structures/LobbyMember.js")).defau
 const LobbyMessage = (await import("./dist/lib/structures/LobbyMessage.js")).default.default;
 const MediaChannel = (await import("./dist/lib/structures/MediaChannel.js")).default.default;
 const Member = (await import("./dist/lib/structures/Member.js")).default.default;
+const MemoryRatelimitStore = (await import("./dist/lib/rest/RatelimitStore.js")).default.MemoryRatelimitStore;
 const Message = (await import("./dist/lib/structures/Message.js")).default.default;
 const MessageInteractionResponse = (await import("./dist/lib/util/interactions/MessageInteractionResponse.js")).default.default;
 const ModalSubmitInteraction = (await import("./dist/lib/structures/ModalSubmitInteraction.js")).default.default;
@@ -145,6 +146,7 @@ export {
     LobbyMessage,
     MediaChannel,
     Member,
+    MemoryRatelimitStore,
     Message,
     MessageInteractionResponse,
     ModalSubmitInteraction,
